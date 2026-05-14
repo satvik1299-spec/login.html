@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Fixed To-Do List</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 20px;
+        }
+        .page { 
+            max-width: 600px; margin: 0 auto; 
+            background: white; border-radius: 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; 
+        }
+        .hidden { display: none !important; }
+        .form-container { padding: 3rem 2.5rem; text-align: center; }
+        h2 { color: #333; margin-bottom: 1rem; font-size: 2rem; }
+        .input-group { margin-bottom: 1.5rem; text-align: left; }
+        label { display: block; margin-bottom: 0.5rem; color: #555; font-weight: 500; }
+        input[type="text"], input[type="password"] { 
+            width: 100%; padding: 1rem; border: 2px solid #e1e5e9; 
+            border-radius: 12px; font-size: 1rem; 
+        }
+        input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+        button { 
+            width: 100%; padding: 1.2rem; background: #667eea; 
+            color: white; border: none; border-radius: 12px; 
+            font-size: 1.1rem; font-weight: 600; cursor: pointer; 
+            transition: all 0.3s; margin-top: 0.5rem; 
+        }
+        button:hover:not(:disabled) { background: #5a67d8; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .message { 
+            margin-top: 1rem; padding: 1rem; border-radius: 8px; 
+            font-weight: 500; min-height: 24px; 
+        }
+        .success { background: #dcfce7; color: #166534; border-left: 4px solid #22c55e; }
+        .error { background: #fef2f2; color: #dc2626; border-left: 4px solid #ef4444; }
+        .demo { color: #888; font-size: 0.9rem; margin-top: 1rem; }
+        
+        /* Todo page */
+        .todo-header { 
+            background: linear-gradient(135deg, #059669 0%, #047857 100%); 
+            color: white; padding: 2.5rem 2rem; text-align: center; 
+        }
+        .todo-header h1 { font-size: 2.2rem; margin-bottom: 0.25rem; }
+        .welcome { opacity: 0.95; margin-bottom: 1rem; }
+        #logoutBtn { 
+            background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.5); 
+            color: white; padding: 0.75rem 1.75rem; border-radius: 25px; 
+            cursor: pointer; font-weight: 500; transition: all 0.3s; 
+        }
+        #logoutBtn:hover { background: white; color: #047857; }
+        .todo-content { padding: 2.5rem; }
+        .input-row { 
+            display: flex; gap: 1rem; margin-bottom: 2rem; 
+            #taskInput {
+    color: #000000 !important;           /* BLACK TEXT */
+    background: #ffffff !important;      /* WHITE BACKGROUND */
+    -webkit-text-fill-color: #000000;    /* Safari/Chrome fix */
+    caret-color: #6366f1;               /* Cursor color */
+}
+#taskInput::placeholder {
+    color: #9ca3af !important;          /* Gray placeholder */
+}
+#taskInput:focus {
+    color: #000000 !important;          /* Still black when focused */
+}
+
+
+
+
+
+
+        }
+        #taskInput { 
+            flex: 1; padding: 1.2rem 1.5rem; border: 2px solid #d1d5db; 
+            border-radius: 12px; font-size: 1.1rem; 
+        }
+        #taskInput:focus { border-color: #059669; }
+        #addTaskBtn { 
+            background: #3b82f6; color: white; border: none; 
+            padding: 1.2rem 2.5rem; border-radius: 12px; cursor: pointer; 
+            font-weight: 600; white-space: nowrap; 
+        }
+        #addTaskBtn:hover { background: #2563eb; }
+        .stats-row { 
+            display: flex; justify-content: space-between; 
+            background: linear-gradient(90deg, #ecfdf5, #d1fae5); 
+            padding: 1.25rem 2rem; border-radius: 16px; 
+            margin-bottom: 2rem; font-weight: 600; font-size: 1.1rem; 
+        }
+        .task-list { list-style: none; }
+        .task-item { 
+            display: flex; align-items: flex-start; gap: 1rem; 
+            padding: 1.5rem 2rem; background: #f9fafb; 
+            border-radius: 16px; margin-bottom: 1rem; 
+            border-left: 4px solid #e5e7eb; transition: all 0.3s; 
+        }
+        .task-item:hover { 
+            transform: translateX(4px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); 
+            border-left-color: #059669; 
+        }
+        .task-item.completed { opacity: 0.8; border-left-color: #10b981; }
+        .task-item.completed .task-text { 
+            text-decoration: line-through; color: #6b7280; 
+        }
+        .task-checkbox { 
+            width: 24px; height: 24px; margin-top: 2px; 
+            accent-color: #10b981; cursor: pointer; 
+        }
+        .task-text { 
+            flex: 1; font-size: 1.15rem; line-height: 1.5; padding-top: 2px; 
+        }
+        .task-delete { 
+            background: #ef4444; color: white; border: none; 
+            padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; 
+            font-weight: 500; transition: background 0.2s; 
+        }
+        .task-delete:hover { background: #dc2626; }
+        .empty-state { 
+            text-align: center; padding: 4rem 2rem; 
+            color: #6b7280; font-size: 1.3rem; 
+        }
+        .empty-state svg { font-size: 4rem; opacity: 0.5; margin-bottom: 1rem; display: block; }
+    </style>
+</head>
+<body>
+    <!-- LOGIN -->
+    <div id="loginPage" class="page">
+        <div class="form-container">
+            <h2>📋 To-Do List</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="admin" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="password123" required>
+                </div>
+                <button type="submit">🚀 Enter To-Do List</button>
+                <div id="loginMessage" class="message"></div>
+                <div class="demo">💡 Demo: admin / password123</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TODO LIST -->
+    <div id="todoPage" class="page hidden">
+        <div class="todo-header">
+            <h1>✅ Task Manager</h1>
+            <p class="welcome">Get things done!</p>
+            <button id="logoutBtn">🚪 Logout</button>
+        </div>
+        <div class="todo-content">
+            <div class="input-row">
+                <input type="text" id="taskInput" placeholder="✍️ What task should I add? (Enter to add)">
+                <button id="addTaskBtn">➕ Add Task</button>
+            </div>
+            <div class="stats-row">
+                <span id="totalCount">Total: 0</span>
+                <span id="doneCount">Done: 0</span>
+            </div>
+            <ul id="tasksList" class="task-list"></ul>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let taskData = JSON.parse(localStorage.getItem('todoData')) || [];
+        let loginAttempts = 3;
+        const VALID_USER = { name: 'admin', pass: 'password123' };
+
+        // DOM elements
+        const loginForm = document.getElementById('loginForm');
+        const loginMsg = document.getElementById('loginMessage');
+        const taskInput = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addTaskBtn');
+        const tasksList = document.getElementById('tasksList');
+        const totalCount = document.getElementById('totalCount');
+        const doneCount = document.getElementById('doneCount');
+
+        // Login handler
+        loginForm.onsubmit = function(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value;
+            
+            if (user === VALID_USER.name && pass === VALID_USER.pass) {
+                loginMsg.innerHTML = '<strong>✅ Success!</strong> Loading your tasks...';
+                loginMsg.className = 'message success';
+                setTimeout(() => {
+                    document.getElementById('loginPage').classList.add('hidden');
+                    document.getElementById('todoPage').classList.remove('hidden');
+                    refreshTaskDisplay();
+                }, 800);
+            } else {
+                loginAttempts--;
+                loginMsg.innerHTML = `<strong>❌ Failed!</strong> ${loginAttempts} attempts left`;
+                loginMsg.className = 'message error';
+                if (loginAttempts <= 0) {
+                    loginForm.querySelector('button').disabled = true;
+                    loginMsg.innerHTML = '🚫 Too many attempts. <a href="">Reload page</a>';
+                }
+            }
+        };
+
+        // Task handlers
+        addBtn.onclick = addNewTask;
+        taskInput.onkeypress = function(e) {
+            if (e.key === 'Enter' && taskInput.value.trim()) {
+                addNewTask();
+            }
+        };
+
+        function addNewTask() {
+            const taskText = taskInput.value.trim();
+            if (taskText) {
+                taskData.push({ 
+                    id: Date.now(), 
+                    text: taskText, 
+                    completed: false,
+                    created: new Date().toLocaleDateString()
+                });
+                taskInput.value = '';
+                saveData();
+                refreshTaskDisplay();
+            }
+        }
+
+        function toggleTask(id) {
+            const task = taskData.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                refreshTaskDisplay();
+            }
+        }
+
+        function deleteTask(id) {
+            taskData = taskData.filter(t => t.id !== id);
+            saveData();
+            refreshTaskDisplay();
+        }
+
+        function refreshTaskDisplay() {
+            const total = taskData.length;
+            const completed = taskData.filter(t => t.completed).length;
+            
+            totalCount.textContent = `Total: ${total}`;
+            doneCount.textContent = `Done: ${completed}`;
+            
+            if (total === 0) {
+                tasksList.innerHTML = `
+                    <li class="empty-state">
+                        <span>🎉</span>
+                        <div>No tasks yet!</div>
+                        <div style="font-size:0.9rem; opacity:0.7;">Add your first task above</div>
+                    </li>
+                `;
+                return;
+            }
+            
+            tasksList.innerHTML = taskData.map(task => `
+                <li class="task-item ${task.completed ? 'completed' : ''}">
+                    <input type="checkbox" class="task-checkbox" 
+                           ${task.completed ? 'checked' : ''} 
+                           onchange="toggleTask(${task.id})">
+                    <div class="task-text">${task.text}</div>
+                    <button class="task-delete" onclick="deleteTask(${task.id})">🗑️</button>
+                </li>
+            `).join('');
+        }
+
+        function saveData() {
+            localStorage.setItem('todoData', JSON.stringify(taskData));
+        }
+
+        document.getElementById('logoutBtn').onclick = function() {
+            if (confirm('Logout and clear tasks?')) {
+                localStorage.removeItem('todoData');
+                taskData = [];
+                document.getElementById('todoPage').classList.add('hidden');
+                document.getElementById('loginPage').classList.remove('hidden');
+                loginForm.reset();
+                loginMsg.textContent = '';
+                loginForm.querySelector('button').disabled = false;
+                loginAttempts = 3;
+            }
+        };
+
+        // Load existing tasks on start
+        refreshTaskDisplay();
+    </script>
+</body>
+</html>
